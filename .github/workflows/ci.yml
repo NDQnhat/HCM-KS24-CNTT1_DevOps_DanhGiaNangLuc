@@ -1,0 +1,33 @@
+name: ci workflow
+on:
+  push:
+    branches: [main, dev, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: setup jdk17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "gradle"
+      - name: run test
+        run: chmod +x gradlew && ./gradlew test --no-daemon
+
+      - name: build jar
+        run: ./gradlew bootJar --no-daemon -x test
+
+      - name: upload jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: app/build/libs/shoplite.jar
